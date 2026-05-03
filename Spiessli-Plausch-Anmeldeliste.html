@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Spiessli">
+<meta name="theme-color" content="#F7F5F0">
+<title>Spiessli-Plausch</title>
+<script>
+const manifestData = {
+  name: "Spiessli-Plausch Anmeldeliste",
+  short_name: "Spiessli",
+  start_url: ".",
+  display: "standalone",
+  background_color: "#F7F5F0",
+  theme_color: "#C84B31",
+  icons: [{
+    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23C84B31'/%3E%3Ctext x='50%25' y='57%25' font-size='110' text-anchor='middle' dominant-baseline='middle'%3E%F0%9F%8D%A2%3C/text%3E%3C/svg%3E",
+    sizes: "192x192", type: "image/svg+xml"
+  }]
+};
+const _mblob = new Blob([JSON.stringify(manifestData)], {type:'application/json'});
+document.write('<link rel="manifest" href="' + URL.createObjectURL(_mblob) + '">');
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap');
+
+:root {
+  --bg:#F7F5F0; --card:#fff; --border:#E2DDD6; --border-light:#EDE9E3;
+  --text:#1C1917; --muted:#78716C; --faint:#A8A29E;
+  --accent:#C84B31; --accent-bg:#FBF0ED;
+  --green:#2D6A4F; --green-bg:#D8F3DC;
+  --blue:#1D4E89; --blue-bg:#DBEAFE;
+  --amber:#92400E; --amber-bg:#FEF3C7;
+  --r:12px; --shadow:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:1.25rem 1rem 4rem;max-width:640px;margin:0 auto}
+
+/* HEADER */
+.hdr{margin-bottom:1.5rem;padding-top:.25rem}
+.hdr h1{font-size:24px;font-weight:600;letter-spacing:-.5px}
+.hdr h1 span{color:var(--accent)}
+.hdr p{font-size:13px;color:var(--muted);margin-top:3px}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.25rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px 10px;box-shadow:var(--shadow)}
+.stat-lbl{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin-bottom:5px}
+.stat-val{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;line-height:1}
+.stat-val.sm{font-size:13px}
+
+/* PREISE */
+.prices{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.25rem}
+.pp{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:100px;padding:5px 12px;font-size:13px;color:var(--muted);box-shadow:var(--shadow)}
+.pp strong{color:var(--text);font-weight:600}
+
+/* FORM */
+.fcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;margin-bottom:1.25rem;box-shadow:var(--shadow)}
+.ftitle{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);margin-bottom:1rem}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.field{margin-bottom:0}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:4px}
+.field input,.field select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:9px;font-size:15px;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);-webkit-appearance:none;transition:border-color .15s,box-shadow .15s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg);background:#fff}
+.cost-prev{padding:10px 12px;background:var(--accent-bg);border:1px solid #F5C4BA;border-radius:9px;font-size:16px;font-family:'DM Mono',monospace;font-weight:500;color:var(--accent);min-height:43px;display:flex;align-items:center;margin-top:0}
+.btn-add{width:100%;padding:13px;background:var(--text);color:#fff;border:none;border-radius:10px;font-size:15px;font-family:'DM Sans',sans-serif;font-weight:600;cursor:pointer;margin-top:12px;transition:background .15s,transform .1s}
+.btn-add:active{transform:scale(.98);background:#333}
+
+/* LISTE */
+.lcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);margin-bottom:1rem}
+.erow{border-bottom:1px solid var(--border-light);padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.erow:last-child{border-bottom:none}
+.erow:active{background:var(--bg)}
+.eleft{flex:1;min-width:0}
+.eright{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.ename{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.econtact{font-size:12px;color:var(--muted);margin-top:2px}
+.emeta{font-size:12px;color:var(--muted);margin-top:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ecost{font-family:'DM Mono',monospace;font-size:15px;font-weight:500;color:var(--accent)}
+.edate{font-size:11px;color:var(--faint)}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:500;padding:2px 8px;border-radius:100px}
+.badge-tel{background:var(--blue-bg);color:var(--blue)}
+.badge-wa{background:var(--green-bg);color:var(--green)}
+.badge-sms{background:var(--amber-bg);color:var(--amber)}
+.delbtn{background:none;border:none;cursor:pointer;color:var(--faint);font-size:22px;padding:0 2px;line-height:1}
+.delbtn:active{color:#DC2626}
+.empty{padding:3rem 1rem;text-align:center;color:var(--faint);font-size:14px}
+.eicon{font-size:36px;margin-bottom:8px}
+
+/* AKTIONEN */
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem}
+.abtn{padding:12px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:10px;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;gap:6px}
+.abtn:active{background:var(--bg)}
+.abtn.danger{color:#DC2626;border-color:#FCA5A5}
+.abtn.danger:active{background:#FEF2F2}
+.footnote{font-size:11px;color:var(--faint);text-align:center}
+
+/* INSTALL HINT */
+.install-hint{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:1.25rem;box-shadow:var(--shadow);display:none}
+.install-hint.show{display:block}
+.install-title{font-size:13px;font-weight:600;margin-bottom:6px}
+.install-steps{font-size:13px;color:var(--muted);line-height:1.8}
+.install-steps b{color:var(--text)}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>🍢 Spiessli<span>-Plausch</span></h1>
+  <p>Anmeldeliste · wird automatisch gespeichert</p>
+</div>
+
+<!-- Install-Hinweis (iOS) -->
+<div class="install-hint" id="install-hint">
+  <div class="install-title">📱 Als App auf dem Homescreen installieren</div>
+  <div class="install-steps" id="install-steps"></div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-lbl">Anmeld.</div><div class="stat-val" id="s-count">0</div></div>
+  <div class="stat"><div class="stat-lbl">Erw.</div><div class="stat-val" id="s-adults">0</div></div>
+  <div class="stat"><div class="stat-lbl">Kinder</div><div class="stat-val" id="s-kids">0</div></div>
+  <div class="stat"><div class="stat-lbl">Total</div><div class="stat-val sm" id="s-total">CHF 0.–</div></div>
+</div>
+
+<div class="prices">
+  <div class="pp">👤 Erwachsene <strong>CHF 35.–</strong></div>
+  <div class="pp">🧒 Kinder <strong>CHF 17.–</strong></div>
+</div>
+
+<div class="fcard">
+  <div class="ftitle">Neue Anmeldung</div>
+  <div class="f2" style="margin-bottom:10px">
+    <div class="field"><label>Name *</label><input type="text" id="f-name" placeholder="Max Muster"/></div>
+    <div class="field"><label>Kontakt</label><input type="text" id="f-contact" placeholder="079 123 45 67"/></div>
+  </div>
+  <div class="f3" style="margin-bottom:10px">
+    <div class="field"><label>👤 Erwachsene</label><input type="number" id="f-adults" min="0" value="1" inputmode="numeric" oninput="updatePreview()"/></div>
+    <div class="field"><label>🧒 Kinder</label><input type="number" id="f-kids" min="0" value="0" inputmode="numeric" oninput="updatePreview()"/></div>
+    <div class="field"><label>Via</label>
+      <select id="f-via">
+        <option value="telefon">📞 Telefon</option>
+        <option value="whatsapp">💬 WhatsApp</option>
+        <option value="sms">✉️ SMS</option>
+      </select>
+    </div>
+  </div>
+  <div class="field"><label>Kosten (automatisch)</label><div class="cost-prev" id="f-preview">CHF 35.00</div></div>
+  <button class="btn-add" onclick="addEntry()">+ Hinzufügen</button>
+</div>
+
+<div class="lcard"><div id="list-body"><div class="empty"><div class="eicon">🍢</div>Noch keine Anmeldungen</div></div></div>
+
+<div class="actions">
+  <button class="abtn" onclick="exportCSV()">⬇ CSV exportieren</button>
+  <button class="abtn" onclick="exportBackup()">💾 Backup speichern</button>
+  <button class="abtn" onclick="document.getElementById('imp').click()">📂 Backup laden</button>
+  <button class="abtn danger" onclick="clearAll()">🗑 Alle löschen</button>
+</div>
+<input type="file" id="imp" accept=".json" style="display:none" onchange="importBackup(event)"/>
+
+<div class="footnote">Daten bleiben gespeichert auch wenn du den Tab schliesst ✓</div>
+
+<script>
+const PA=35, PK=17;
+let entries=[];
+try{entries=JSON.parse(localStorage.getItem('spiessli_v2')||'[]')}catch(e){entries=[]}
+
+function save(){try{localStorage.setItem('spiessli_v2',JSON.stringify(entries))}catch(e){}}
+function calc(a,k){return a*PA+k*PK}
+function updatePreview(){
+  const a=parseInt(document.getElementById('f-adults').value)||0;
+  const k=parseInt(document.getElementById('f-kids').value)||0;
+  document.getElementById('f-preview').textContent='CHF '+calc(a,k).toFixed(2);
+}
+function fmtD(iso){return new Date(iso).toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',year:'2-digit'})}
+function badge(v){
+  const m={telefon:['badge-tel','📞 Telefon'],whatsapp:['badge-wa','💬 WhatsApp'],sms:['badge-sms','✉️ SMS']};
+  const[c,l]=m[v]||['badge-sms',v];
+  return`<span class="badge ${c}">${l}</span>`;
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function render(){
+  const b=document.getElementById('list-body');
+  if(!entries.length){b.innerHTML='<div class="empty"><div class="eicon">🍢</div>Noch keine Anmeldungen</div>';updateStats();return}
+  b.innerHTML=entries.map((e,i)=>`
+    <div class="erow">
+      <div class="eleft">
+        <div class="ename">${esc(e.name)}</div>
+        <div class="econtact">${esc(e.contact||'–')}</div>
+        <div class="emeta">👤 ${e.adults} · 🧒 ${e.kids} · ${badge(e.via)}</div>
+      </div>
+      <div class="eright">
+        <div class="ecost">CHF ${e.cost.toFixed(2)}</div>
+        <div class="edate">${fmtD(e.date)}</div>
+        <button class="delbtn" onclick="del(${i})">×</button>
+      </div>
+    </div>`).join('');
+  updateStats();
+}
+
+function updateStats(){
+  document.getElementById('s-count').textContent=entries.length;
+  document.getElementById('s-adults').textContent=entries.reduce((s,e)=>s+e.adults,0);
+  document.getElementById('s-kids').textContent=entries.reduce((s,e)=>s+e.kids,0);
+  document.getElementById('s-total').textContent='CHF '+entries.reduce((s,e)=>s+e.cost,0).toFixed(2);
+}
+
+function addEntry(){
+  const name=document.getElementById('f-name').value.trim();
+  const contact=document.getElementById('f-contact').value.trim();
+  const adults=parseInt(document.getElementById('f-adults').value)||0;
+  const kids=parseInt(document.getElementById('f-kids').value)||0;
+  const via=document.getElementById('f-via').value;
+  if(!name){document.getElementById('f-name').focus();return}
+  if(adults+kids===0){alert('Mindestens 1 Erwachsene oder 1 Kind eintragen.');return}
+  entries.push({name,contact,adults,kids,cost:calc(adults,kids),via,date:new Date().toISOString()});
+  save();render();
+  document.getElementById('f-name').value='';
+  document.getElementById('f-contact').value='';
+  document.getElementById('f-adults').value='1';
+  document.getElementById('f-kids').value='0';
+  updatePreview();
+  document.getElementById('f-name').focus();
+}
+
+function del(i){
+  if(confirm('Eintrag "'+entries[i].name+'" löschen?')){entries.splice(i,1);save();render()}
+}
+function clearAll(){
+  if(!entries.length)return;
+  if(confirm('Wirklich alle '+entries.length+' Einträge löschen?')){entries=[];save();render()}
+}
+
+function dl(content,name,type){
+  const b=new Blob([content],{type});
+  const u=URL.createObjectURL(b);
+  const a=document.createElement('a');
+  a.href=u;a.download=name;
+  document.body.appendChild(a);a.click();
+  document.body.removeChild(a);URL.revokeObjectURL(u);
+}
+
+function exportCSV(){
+  if(!entries.length){alert('Keine Einträge.');return}
+  const h=['Name','Kontakt','Erwachsene','Kinder','Kosten (CHF)','Via','Datum'];
+  const r=entries.map(e=>[e.name,e.contact||'',e.adults,e.kids,e.cost.toFixed(2),e.via,new Date(e.date).toLocaleDateString('de-CH')]);
+  const csv=[h,...r].map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  dl('\uFEFF'+csv,'spiessli-plausch.csv','text/csv;charset=utf-8;');
+}
+
+function exportBackup(){
+  if(!entries.length){alert('Keine Einträge.');return}
+  const data=JSON.stringify({version:2,exported:new Date().toISOString(),entries},null,2);
+  const d=new Date().toLocaleDateString('de-CH').replace(/\./g,'-');
+  dl(data,'spiessli-backup-'+d+'.json','application/json');
+}
+
+function importBackup(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const data=JSON.parse(e.target.result);
+      const imported=data.entries||data;
+      if(!Array.isArray(imported))throw new Error();
+      if(!confirm('Backup laden? Bestehende '+entries.length+' Einträge werden ersetzt.'))return;
+      entries=imported;save();render();
+      alert('✅ '+entries.length+' Einträge erfolgreich geladen!');
+    }catch(err){alert('Fehler: Ungültige Backup-Datei.')}
+  };
+  reader.readAsText(file);
+  event.target.value='';
+}
+
+// App-Install Hinweis
+function showInstallHint(){
+  const ua=navigator.userAgent;
+  const hint=document.getElementById('install-hint');
+  const steps=document.getElementById('install-steps');
+  const isIOS=/iphone|ipad|ipod/i.test(ua);
+  const isAndroid=/android/i.test(ua);
+  const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
+  if(isStandalone)return; // bereits installiert
+  if(isIOS){
+    hint.classList.add('show');
+    steps.innerHTML='1. Tippe auf das <b>Teilen-Symbol</b> (Quadrat mit Pfeil nach oben) unten in Safari<br>2. Wähle <b>„Zum Home-Bildschirm"</b><br>3. Tippe <b>„Hinzufügen"</b> – fertig!';
+  } else if(isAndroid){
+    hint.classList.add('show');
+    steps.innerHTML='1. Tippe auf das <b>Menü</b> (drei Punkte oben rechts) in Chrome<br>2. Wähle <b>„Zum Startbildschirm hinzufügen"</b><br>3. Tippe <b>„Hinzufügen"</b> – fertig!';
+  }
+}
+
+updatePreview();
+render();
+showInstallHint();
+</script>
+</body>
+</html>
